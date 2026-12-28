@@ -1,0 +1,262 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Cosmetics Platform Entities</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Design plan — salon-and-ledger: berry accent, warm-grey neutrals, Fraunces display / Inter body / Plex Mono for fields. Single reading column; entity cards in a grid; diagrams full-width. */
+:root{
+  --bg:#FBF8FA; --panel:#FFFFFF; --ink:#2A2128; --muted:#756873; --line:#E9DFE6;
+  --accent:#A53A6C; --accent-soft:#F6E9F0; --code:#3A2B33;
+  --font-display:"Fraunces",Georgia,serif; --font-body:"Inter",system-ui,-apple-system,sans-serif; --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg:#17131A; --panel:#201A24; --ink:#EFE7EC; --muted:#A698A3; --line:#3B3140; --accent:#D97BA3; --accent-soft:#33202C; --code:#D8C6D2; color-scheme:dark } }
+:root[data-theme="dark"]{ --bg:#17131A; --panel:#201A24; --ink:#EFE7EC; --muted:#A698A3; --line:#3B3140; --accent:#D97BA3; --accent-soft:#33202C; --code:#D8C6D2; color-scheme:dark }
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:var(--font-body); font-size:15.5px; line-height:1.65;
+  padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px)); padding-block:3rem 4rem;
+}
+.wrap{ max-width:920px; margin-inline:auto; }
+.nav{ display:flex; gap:16px; align-items:baseline; flex-wrap:wrap; border-bottom:1px solid var(--line); padding-bottom:12px; margin-bottom:2.2rem; }
+.nav .brand{ font-family:var(--font-display); font-weight:600; font-size:15.5px; color:var(--ink); text-decoration:none; margin-right:auto; }
+.nav a{ color:var(--muted); text-decoration:none; font-size:13.5px; }
+.nav a:hover{ color:var(--accent); }
+.nav a.on{ color:var(--accent); font-weight:600; }
+.eyebrow{ font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); font-weight:600; }
+h1{ font-family:var(--font-display); font-weight:600; font-size:clamp(1.9rem,4vw,2.4rem); line-height:1.15; margin:.45em 0 .55em; text-wrap:balance; }
+.lede{ color:var(--muted); max-width:64ch; }
+.lede strong{ color:var(--ink); }
+h2{ font-family:var(--font-display); font-weight:500; font-size:1.35rem; margin:0 0 .5rem; text-wrap:balance; }
+section{ margin-top:2.6rem; }
+.badge{ display:inline-block; font-size:11px; font-weight:600; padding:2px 9px; border-radius:999px; border:1px solid var(--line); color:var(--muted); white-space:nowrap; }
+.badge.call{ background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
+.legend{ display:flex; gap:14px; flex-wrap:wrap; font-size:12.5px; color:var(--muted); margin-top:.4rem; align-items:center; }
+.cards{ display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr)); gap:14px; margin-top:1rem; }
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 18px; min-width:0; }
+.card h3{ margin:0; font-family:var(--font-mono); font-weight:500; font-size:13.5px; display:flex; justify-content:space-between; gap:8px; align-items:center; }
+.card .what{ font-size:14px; margin:.35rem 0 .6rem; }
+.card .fields{ font-family:var(--font-mono); font-size:12px; color:var(--muted); line-height:1.9; }
+.card .fields b{ color:var(--code); font-weight:500; }
+.card .note{ font-size:12.5px; color:var(--muted); margin-top:.6rem; border-top:1px dashed var(--line); padding-top:.5rem; }
+figure{ margin:1rem 0 0; }
+.panelbox{ background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px; overflow-x:auto; }
+figcaption{ font-size:13px; color:var(--muted); margin-top:.7rem; max-width:72ch; }
+svg.diagram{ max-width:100%; height:auto; display:block; }
+svg.diagram text{ font-family:var(--font-body); }
+svg.diagram .box{ fill:var(--panel); stroke:currentColor; stroke-width:1.4; }
+svg.diagram .sub{ fill:var(--bg); stroke:var(--line); stroke-width:1; }
+svg.diagram .chair{ fill:var(--accent-soft); stroke:var(--accent); stroke-width:1.4; stroke-dasharray:5 4; }
+svg.diagram .chair-solid{ fill:var(--accent-soft); stroke:var(--accent); stroke-width:1.4; }
+.forkgrid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:1rem; }
+@media (max-width:640px){ .forkgrid{ grid-template-columns:1fr; } }
+.forkcard{ background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 18px; font-size:14px; min-width:0; }
+.forkcard h3{ font-family:var(--font-mono); font-weight:500; font-size:13px; margin:0 0 .4rem; }
+.callout{ background:var(--accent-soft); border:1px solid var(--accent); border-radius:12px; padding:14px 18px; margin-top:1rem; font-size:14.5px; }
+.callout strong{ color:var(--accent); }
+ol.calls{ list-style:none; counter-reset:c; padding:0; margin-top:1rem; display:grid; gap:8px; }
+ol.calls li{ counter-increment:c; display:flex; gap:12px; align-items:baseline; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 14px; font-size:14px; }
+ol.calls li::before{ content:counter(c); font-family:var(--font-mono); font-size:12px; color:var(--muted); min-width:1.4em; }
+ol.calls li.pick{ border-color:var(--accent); background:var(--accent-soft); }
+ol.calls li.pick::before{ content:"?"; color:var(--accent); font-weight:600; }
+footer{ margin-top:3rem; font-size:12.5px; color:var(--muted); border-top:1px solid var(--line); padding-top:1rem; font-family:var(--font-mono); }
+</style>
+
+<div class="wrap">
+  <nav class="nav">
+    <a class="brand" href="index.html">Cosmetics Platform</a>
+    <a href="index.html">Home</a>
+    <a href="business-logic.html">Business Logic</a>
+    <a class="on" href="entities-design.html">Entities</a>
+    <a href="erd.html">ERD</a>
+  </nav>
+  <p class="eyebrow">Domain design · draft · 2026-12-28</p>
+  <h1>Cosmetics Platform Entities</h1>
+  <p class="lede">The entity design we settled in our sessions, plus the pieces I added as proposals. The seat-mode fork is settled: <strong>a renter's chair never joins the salon's seat pool</strong> (A — your pick, 2026-12-28). Your decisions are marked <em>decided</em>; everything I filled in is marked <em>my proposal</em>.</p>
+
+  <section>
+    <p class="eyebrow">Diagram</p>
+    <h2>The entity map</h2>
+    <figure>
+      <div class="panelbox">
+<pre class="mermaid">
+erDiagram
+    USER {
+        string phone
+        string status "ACTIVE | DEACTIVATED"
+    }
+    OPERATOR {
+        string profile "bio, photo"
+    }
+    CENTER {
+        string type "SALON | SPA | CLINIC | STYLIST"
+        bool default_operator_choice
+    }
+    MEMBERSHIP {
+        string kind "OWNER | EMPLOYEE | RENTER | CUSTOMER"
+        string status "ACTIVE | INVITED | REQUESTED | REMOVED | REJECTED | DEACTIVATED"
+    }
+    SERVICE {
+        string name
+    }
+    OFFERING {
+        money price
+        minutes duration
+        bool allows_operator_choice
+    }
+    OPERATOR_SERVICE {
+        money own_price "nullable"
+    }
+    SCHEDULE_BLOCK {
+        datetime starts_at
+        string kind "WORKING | BOOKED | UNAVAILABLE"
+    }
+    BOOKING {
+        datetime starts_at
+        string status
+    }
+    ROLE_CHANGE_REQUEST {
+        string to_kind "INDEPENDENT | OWNER"
+        string status
+    }
+    USER ||--o| OPERATOR : "has profile"
+    USER ||--o{ MEMBERSHIP : "joined as"
+    CENTER ||--o{ MEMBERSHIP : "has"
+    CENTER ||--o{ OFFERING : "offers"
+    SERVICE ||--o{ OFFERING : "as"
+    MEMBERSHIP ||--o{ OPERATOR_SERVICE : "offers here"
+    SERVICE ||--o{ OPERATOR_SERVICE : "performed as"
+    OPERATOR ||--o{ SCHEDULE_BLOCK : "calendar"
+    MEMBERSHIP ||--o{ SCHEDULE_BLOCK : "renter block tagged"
+    USER ||--o{ BOOKING : "customer"
+    CENTER ||--o{ BOOKING : "at"
+    SERVICE ||--o{ BOOKING : "for"
+    OPERATOR ||--o{ BOOKING : "performs"
+    USER ||--o{ ROLE_CHANGE_REQUEST : "requests"
+</pre>
+      </div>
+      <figcaption>Every person is one USER; every relationship with a business is a MEMBERSHIP. Ownership is a MEMBERSHIP of kind OWNER, not a foreign key. The MEMBERSHIP → SCHEDULE_BLOCK link is the one open question: whether a renter's blocks join the salon's seat pool.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <p class="eyebrow">Entity reference</p>
+    <h2>The entities</h2>
+    <div class="legend"><span class="badge">✓ decided</span><span class="badge call">✦ my proposal</span><span>Cards marked decided may still contain proposal notes in grey.</span></div>
+    <div class="cards">
+      <div class="card"><h3>USER <span class="badge">✓ decided</span></h3><p class="what">One account per person — customer at one salon, operator at another.</p><div class="fields"><b>name · phone · email · auth</b><br>status: ACTIVE | DEACTIVATED</div><p class="note">Deactivation is the soft-delete you asked for; reactivation possible.</p></div>
+      <div class="card"><h3>CENTER <span class="badge">✓ decided</span></h3><p class="what">The bookable business unit. Your four types: Salon, SPA, beauty clinic, Stylist.</p><div class="fields"><b>name · type · profile</b><br>default_operator_choice</div><p class="note">Owned via an OWNER membership. Proposal: an independent operator's direct-booking channel is their own Stylist-type CENTER, auto-created when they go independent.</p></div>
+      <div class="card"><h3>OPERATOR <span class="badge">✓ decided</span></h3><p class="what">The service-performing identity. A Stylist is an operator who works independently — not a separate entity.</p><div class="fields"><b>profile: bio, photo</b><br>skills: nails, hair, …</div><p class="note">Proposal: employee/renter kind lives on MEMBERSHIP; OPERATOR.kind is derived (INDEPENDENT when they hold a RENTER membership or their own Stylist CENTER). Agreed: the page is created when she declares herself a stylist and completes her profile.</p></div>
+      <div class="card"><h3>MEMBERSHIP <span class="badge">✓ decided</span></h3><p class="what">The edge between User and Center. Carries the per-salon operator data.</p><div class="fields"><b>kind: OWNER | EMPLOYEE | RENTER | CUSTOMER</b><br>status: ACTIVE | INVITED | REQUESTED<br>REMOVED | REJECTED | DEACTIVATED<br>user_id: nullable until claimed</div><p class="note">Agreed 2026-12-28: accounts are self-created; a membership goes ACTIVE only when both parties act — invite + accept, or request + accept. Employees invite-only, renters either way. Proposal: CUSTOMER memberships are optional and implicit; bookings don't need one.</p></div>
+      <div class="card"><h3>SERVICE <span class="badge">✓ decided</span></h3><p class="what">Global catalog entry: nails, hair, facial, …</p><div class="fields"><b>name · category</b></div><p class="note">Per-center reality — price, duration, bookability — lives in OFFERING.</p></div>
+      <div class="card"><h3>OFFERING <span class="badge call">✦ my proposal</span></h3><p class="what">Center × Service with price and duration. The operator-choice switch lives here.</p><div class="fields"><b>center_id · service_id</b><br>price · duration · allows_operator_choice</div><p class="note">Per-service switch, with CENTER.default_operator_choice as the fallback.</p></div>
+      <div class="card"><h3>OPERATOR_SERVICE <span class="badge call">✦ my proposal</span></h3><p class="what">Which services this operator offers at this center, with optional own price.</p><div class="fields"><b>membership_id · service_id</b><br>own_price (nullable)</div><p class="note">Proposal: explicit operator choice prices at the operator's own price; seat mode prices at the salon's OFFERING price.</p></div>
+      <div class="card"><h3>SCHEDULE_BLOCK <span class="badge call">✦ my proposal</span></h3><p class="what">One calendar entry. Renter blocks are tagged with the salon they belong to.</p><div class="fields"><b>operator_id · starts_at · ends_at</b><br>kind: WORKING | BOOKED | UNAVAILABLE<br>membership_id (nullable — renter tag)</div><p class="note">Two days Salon A, two days Salon B = blocks tagged per salon. BOOKED blocks point at a booking.</p></div>
+      <div class="card"><h3>BOOKING <span class="badge call">✦ my proposal</span></h3><p class="what">Customer books a service at a center, with or without a chosen operator.</p><div class="fields"><b>user_id · center_id · service_id</b><br>operator_id (nullable at creation)<br>starts_at · ends_at · status</div><p class="note">In seat mode the system fills operator_id — your hidden-assigned-operator idea. The customer never sees it.</p></div>
+      <div class="card"><h3>ROLE_CHANGE_REQUEST <span class="badge call">✦ my proposal</span></h3><p class="what">The lifecycle you described: employee becomes independent stylist or salon owner.</p><div class="fields"><b>user_id · from_kind · to_kind</b><br>to_kind: INDEPENDENT | OWNER<br>status</div><p class="note">On approval: membership kind and schedule ownership change. The User account persists; the old salon can deactivate her membership.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Mechanism</p>
+    <h2>Two ways a booking is made</h2>
+    <figure>
+      <div class="panelbox">
+        <svg class="diagram" viewBox="0 0 740 250" role="img" aria-label="Two booking paths: operator choice, where the customer sees and picks an operator, and seat allocation, where the system assigns a hidden operator from the seat pool.">
+          <defs><marker id="arw" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="currentColor"/></marker></defs>
+          <text x="10" y="24" font-size="13" font-weight="600" fill="currentColor">Operator choice — the customer sees the operators and picks one</text>
+          <rect class="box" x="10" y="40" width="150" height="50" rx="8"/><text x="85" y="69" text-anchor="middle" font-size="13" fill="currentColor">Customer</text>
+          <rect class="box" x="200" y="40" width="200" height="50" rx="8"/><text x="300" y="62" text-anchor="middle" font-size="13" fill="currentColor">Salon</text><text x="300" y="79" text-anchor="middle" font-size="11" fill="var(--muted)">operator list shown</text>
+          <rect class="box" x="440" y="40" width="160" height="50" rx="8"/><text x="520" y="62" text-anchor="middle" font-size="13" fill="currentColor">Operator A</text><text x="520" y="79" text-anchor="middle" font-size="11" fill="var(--muted)">chosen by customer</text>
+          <rect class="box" x="640" y="40" width="90" height="50" rx="8"/><text x="685" y="62" text-anchor="middle" font-size="13" fill="currentColor">Booking</text><text x="685" y="79" text-anchor="middle" font-size="11" fill="var(--muted)">on A</text>
+          <line x1="160" y1="65" x2="198" y2="65" stroke="currentColor" stroke-width="1.4" marker-end="url(#arw)"/>
+          <line x1="400" y1="65" x2="438" y2="65" stroke="currentColor" stroke-width="1.4" marker-end="url(#arw)"/>
+          <line x1="600" y1="65" x2="638" y2="65" stroke="currentColor" stroke-width="1.4" marker-end="url(#arw)"/>
+          <text x="179" y="56" text-anchor="middle" font-size="11" fill="var(--muted)">picks</text>
+          <text x="419" y="56" text-anchor="middle" font-size="11" fill="var(--muted)">books</text>
+          <line x1="10" y1="130" x2="730" y2="130" stroke="var(--line)" stroke-width="1"/>
+          <text x="10" y="150" font-size="13" font-weight="600" fill="currentColor">Seat allocation — no choice shown; the system fills an empty seat</text>
+          <rect class="box" x="10" y="166" width="150" height="50" rx="8"/><text x="85" y="195" text-anchor="middle" font-size="13" fill="currentColor">Customer</text>
+          <rect class="box" x="200" y="166" width="200" height="50" rx="8"/><text x="300" y="188" text-anchor="middle" font-size="13" fill="currentColor">Salon</text><text x="300" y="205" text-anchor="middle" font-size="11" fill="var(--muted)">service + time only</text>
+          <rect class="box" x="440" y="158" width="160" height="66" rx="8"/><text x="520" y="180" text-anchor="middle" font-size="13" fill="currentColor">Seat pool</text><text x="520" y="197" text-anchor="middle" font-size="11" fill="var(--muted)">checks employees'</text><text x="520" y="211" text-anchor="middle" font-size="11" fill="var(--muted)">schedules for a gap</text>
+          <rect class="box" x="640" y="166" width="90" height="50" rx="8"/><text x="685" y="188" text-anchor="middle" font-size="13" fill="currentColor">Booking</text><text x="685" y="205" text-anchor="middle" font-size="11" fill="var(--muted)">on B (hidden)</text>
+          <line x1="160" y1="191" x2="198" y2="191" stroke="currentColor" stroke-width="1.4" marker-end="url(#arw)"/>
+          <text x="179" y="182" text-anchor="middle" font-size="11" fill="var(--muted)">books</text>
+          <line x1="400" y1="191" x2="434" y2="191" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="5 4"/>
+          <polygon points="440,191 433,187.5 433,194.5" fill="var(--accent)"/>
+          <text x="417" y="181" text-anchor="middle" font-size="11" fill="var(--accent)">assigns</text>
+          <line x1="600" y1="191" x2="638" y2="191" stroke="currentColor" stroke-width="1.4" marker-end="url(#arw)"/>
+          <text x="10" y="238" font-size="11" fill="var(--muted)">berry arrow: the system's hidden assignment — the customer never sees who</text>
+        </svg>
+      </div>
+      <figcaption>One customer request, two paths. The mode is chosen per service (allows_operator_choice), so the same salon can run both at once.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <p class="eyebrow">Settled</p>
+    <h2>Seat mode for independent stylists</h2>
+    <figure>
+      <div class="panelbox">
+        <svg class="diagram" viewBox="0 0 740 215" role="img" aria-label="Comparison of the two seat-mode options: in A the stylist's chair sits outside the salon's seat pool and is booked directly; in B her chair joins the pool on her tagged days.">
+          <text x="10" y="24" font-size="13" font-weight="600" fill="currentColor">A · her chair is hers — settled</text>
+          <rect class="box" x="10" y="40" width="200" height="150" rx="8"/><text x="20" y="62" font-size="13" font-weight="600" fill="currentColor">Salon A</text>
+          <text x="20" y="84" font-size="11" fill="var(--muted)">seat pool</text>
+          <rect class="sub" x="20" y="94" width="64" height="40" rx="6"/><text x="52" y="118" text-anchor="middle" font-size="12" fill="currentColor">E1</text>
+          <rect class="sub" x="92" y="94" width="64" height="40" rx="6"/><text x="124" y="118" text-anchor="middle" font-size="12" fill="currentColor">E2</text>
+          <text x="20" y="158" font-size="11" fill="var(--muted)">employees only</text>
+          <line x1="212" y1="122" x2="248" y2="122" stroke="currentColor" stroke-width="1.4" stroke-dasharray="5 4"/>
+          <rect class="chair" x="250" y="94" width="90" height="56" rx="8"/><text x="295" y="116" text-anchor="middle" font-size="12" fill="var(--accent)">Stylist</text><text x="295" y="133" text-anchor="middle" font-size="10.5" fill="var(--accent)">her chair</text>
+          <text x="250" y="170" font-size="11" fill="var(--muted)">rents a chair at the salon,</text>
+          <text x="250" y="184" font-size="11" fill="var(--muted)">booked directly, never in the pool</text>
+          <line x1="370" y1="20" x2="370" y2="200" stroke="var(--line)" stroke-width="1"/>
+          <text x="390" y="24" font-size="13" font-weight="600" fill="currentColor">B · her chair joins the pool on her days — dropped</text>
+          <rect class="box" x="390" y="40" width="340" height="150" rx="8"/><text x="400" y="62" font-size="13" font-weight="600" fill="currentColor">Salon A</text>
+          <text x="400" y="84" font-size="11" fill="var(--muted)">seat pool</text>
+          <rect class="sub" x="400" y="94" width="64" height="40" rx="6"/><text x="432" y="118" text-anchor="middle" font-size="12" fill="currentColor">E1</text>
+          <rect class="sub" x="472" y="94" width="64" height="40" rx="6"/><text x="504" y="118" text-anchor="middle" font-size="12" fill="currentColor">E2</text>
+          <rect class="chair-solid" x="544" y="94" width="100" height="40" rx="6"/><text x="594" y="118" text-anchor="middle" font-size="12" fill="var(--accent)">Stylist</text>
+          <text x="400" y="160" font-size="11" fill="var(--muted)">her chair joins the pool on her tagged days</text>
+        </svg>
+      </div>
+      <figcaption>Settled: A — the stylist's chair stays outside the salon's seat pool. B is kept for comparison; reopening it is a one-flag change.</figcaption>
+    </figure>
+    <div class="forkgrid">
+      <div class="forkcard"><h3>A — her chair is hers</h3>Keeps the "works independently" promise intact. Her chair is her capacity; the salon can never hand it out. The pool stays simple: employees only. The salon can still list her, but customers book her directly.</div>
+      <div class="forkcard"><h3>B — her chair joins the pool</h3>Higher chair utilization: the salon fills her chair while she's there. Costs clarity — the pool must know renter seats from employee seats, and a customer may get "someone" instead of her.</div>
+    </div>
+    <div class="callout"><strong>Settled: A (2026-12-28)</strong> — a renter's chair never joins the salon's seat pool; customers always book her directly, at her own prices. Reopening B is a one-flag change (a <em>joins_seat_pool</em> flag on renter-tagged schedule blocks).</div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Checklist</p>
+    <h2>Calls to check</h2>
+    <p class="lede">Everything I added as a proposal, in one list. Read it once, veto what you don't want.</p>
+    <ol class="calls">
+      <li>Seat mode for renters: Approach A (her chair is not in the salon's pool) — settled, your pick, 2026-12-28.</li>
+      <li>allows_operator_choice on OFFERING, default on CENTER.</li>
+      <li>BOOKING carries a hidden assigned operator_id in seat mode.</li>
+      <li>SCHEDULE_BLOCK has a nullable membership tag for renter blocks.</li>
+      <li>OPERATOR_SERVICE join for per-center offered skills and own prices.</li>
+      <li>ROLE_CHANGE_REQUEST entity for the lifecycle.</li>
+      <li>Ownership is a MEMBERSHIP of kind OWNER; no separate owner FK on CENTER.</li>
+      <li>The seat pool is derived from employee schedules, never stored.</li>
+      <li>Employee/renter kind lives on MEMBERSHIP; OPERATOR.kind is derived.</li>
+      <li>An independent operator's direct bookings route through their own Stylist-type CENTER, auto-created when they become independent.</li>
+      <li>Explicit operator choice prices at the operator's own price; seat mode at the salon's OFFERING price.</li>
+      <li>CUSTOMER memberships are optional and created implicitly.</li>
+      <li>MEMBERSHIP gains INVITED | REQUESTED | REJECTED and a nullable user_id until claimed. <em>(agreed 2026-12-28)</em></li>
+      <li>Accounts are self-created; memberships form by invite+accept or request+accept — employees invite-only, renters both directions. <em>(agreed 2026-12-28)</em></li>
+      <li>Operator visibility tiers (active / jobless-searchable / plain) are derived, never stored. <em>(agreed 2026-12-28)</em></li>
+      <li>Independent-storefront verification is deferred to a later design. <em>(agreed 2026-12-28)</em></li>
+    </ol>
+  </section>
+
+  <footer>Full spec: ~/projects/cosmetics-platform/docs/superpowers/specs/2026-12-27-entities-design.md · draft for approval</footer>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script>
+mermaid.initialize({
+  startOnLoad: true,
+  theme: (document.documentElement.dataset.theme === "dark" || (document.documentElement.dataset.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)) ? "dark" : "neutral",
+  er: { useMaxWidth: true }
+});
+</script>

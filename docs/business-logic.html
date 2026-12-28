@@ -1,0 +1,183 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Cosmetics Platform Business Logic</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Design plan — same salon-and-ledger system as entities-design.html: berry accent, warm-grey neutrals, Fraunces display / Inter body / Plex Mono for flows. Single reading column; the short version opens the page, full details follow. */
+:root{
+  --bg:#FBF8FA; --panel:#FFFFFF; --ink:#2A2128; --muted:#756873; --line:#E9DFE6;
+  --accent:#A53A6C; --accent-soft:#F6E9F0; --code:#3A2B33;
+  --font-display:"Fraunces",Georgia,serif; --font-body:"Inter",system-ui,-apple-system,sans-serif; --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg:#17131A; --panel:#201A24; --ink:#EFE7EC; --muted:#A698A3; --line:#3B3140; --accent:#D97BA3; --accent-soft:#33202C; --code:#D8C6D2; color-scheme:dark } }
+:root[data-theme="dark"]{ --bg:#17131A; --panel:#201A24; --ink:#EFE7EC; --muted:#A698A3; --line:#3B3140; --accent:#D97BA3; --accent-soft:#33202C; --code:#D8C6D2; color-scheme:dark }
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:var(--font-body); font-size:15.5px; line-height:1.65;
+  padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px)); padding-block:3rem 4rem;
+}
+.wrap{ max-width:920px; margin-inline:auto; }
+.nav{ display:flex; gap:16px; align-items:baseline; flex-wrap:wrap; border-bottom:1px solid var(--line); padding-bottom:12px; margin-bottom:2.2rem; }
+.nav .brand{ font-family:var(--font-display); font-weight:600; font-size:15.5px; color:var(--ink); text-decoration:none; margin-right:auto; }
+.nav a{ color:var(--muted); text-decoration:none; font-size:13.5px; }
+.nav a:hover{ color:var(--accent); }
+.nav a.on{ color:var(--accent); font-weight:600; }
+.eyebrow{ font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); font-weight:600; }
+h1{ font-family:var(--font-display); font-weight:600; font-size:clamp(1.9rem,4vw,2.4rem); line-height:1.15; margin:.45em 0 .55em; text-wrap:balance; }
+.lede{ color:var(--muted); max-width:64ch; }
+.lede strong{ color:var(--ink); }
+h2{ font-family:var(--font-display); font-weight:500; font-size:1.35rem; margin:0 0 .5rem; text-wrap:balance; }
+section{ margin-top:2.6rem; }
+.callout{ background:var(--accent-soft); border:1px solid var(--accent); border-radius:12px; padding:14px 18px; margin-top:1rem; font-size:14.5px; }
+.callout strong{ color:var(--accent); }
+.panelbox{ background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px; overflow-x:auto; margin-top:1rem; }
+pre.flow{ font-family:var(--font-mono); font-size:12.5px; line-height:1.95; color:var(--code); margin:0; white-space:pre; }
+pre.flow .dim{ color:var(--muted); }
+pre.flow .hl{ color:var(--accent); }
+.rules{ list-style:none; padding:0; margin-top:1rem; display:grid; gap:10px; }
+.rules li{ display:flex; gap:12px; align-items:baseline; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px; font-size:14.5px; }
+.rules li .n{ font-family:var(--font-mono); font-size:12px; color:var(--accent); font-weight:500; min-width:1.5em; }
+.tl{ margin-top:1rem; display:grid; gap:8px; counter-reset:t; }
+.tl li{ counter-increment:t; display:flex; gap:12px; align-items:baseline; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 14px; font-size:14px; min-width:0; }
+.tl li::before{ content:counter(t); font-family:var(--font-mono); font-size:12px; color:var(--muted); min-width:1.4em; }
+.flowhead{ display:flex; gap:10px; align-items:baseline; margin-top:1.6rem; }
+.flowhead h3{ margin:0; font-family:var(--font-mono); font-weight:500; font-size:14px; }
+.flowhead .badge{ font-size:10.5px; font-weight:600; padding:1px 8px; border-radius:999px; border:1px solid var(--accent); color:var(--accent); white-space:nowrap; }
+.flowhead + p{ margin:.5rem 0 0; color:var(--muted); font-size:14.5px; max-width:72ch; }
+.flowhead + p strong{ color:var(--ink); }
+table.tiers{ width:100%; border-collapse:collapse; margin-top:1rem; font-size:14px; }
+.tierswrap{ overflow-x:auto; }
+table.tiers th{ text-align:left; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:600; border-bottom:1px solid var(--line); padding:8px 10px; white-space:nowrap; }
+table.tiers td{ padding:10px; border-bottom:1px solid var(--line); vertical-align:top; min-width:0; }
+table.tiers td.yes{ color:var(--accent); font-weight:600; }
+table.tiers td.no{ color:var(--muted); }
+table.tiers tr:last-child td{ border-bottom:none; }
+.notice{ background:var(--panel); border:1px dashed var(--accent); border-radius:12px; padding:14px 18px; margin-top:1rem; font-size:14.5px; }
+.notice .lbl{ display:block; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); font-weight:600; margin-bottom:.35rem; }
+.changed{ display:grid; gap:10px; margin-top:1rem; }
+.changed li{ background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px; font-size:14.5px; list-style:none; }
+.changed li code{ font-family:var(--font-mono); font-size:13px; color:var(--code); }
+footer{ margin-top:3rem; font-size:12.5px; color:var(--muted); border-top:1px solid var(--line); padding-top:1rem; font-family:var(--font-mono); }
+</style>
+
+<div class="wrap">
+  <nav class="nav">
+    <a class="brand" href="index.html">Cosmetics Platform</a>
+    <a href="index.html">Home</a>
+    <a class="on" href="business-logic.html">Business Logic</a>
+    <a href="entities-design.html">Entities</a>
+    <a href="erd.html">ERD</a>
+  </nav>
+  <p class="eyebrow">Business logic · agreed 2026-12-28 · draft</p>
+  <h1>Cosmetics Platform Business Logic</h1>
+  <p class="lede">Who creates whom, how a person joins a salon, and where a stylist shows up. This page says it <strong>short</strong>, then <strong>completely</strong>. Companion to the <a href="entities-design.html">entities page</a> and the <a href="erd/erd.md">ERD</a>.</p>
+
+  <section>
+    <p class="eyebrow">TL;DR</p>
+    <h2>The short version</h2>
+    <div class="callout"><strong>Three rules:</strong> accounts are always self-created — nobody ever makes a User for someone else. Relationships are two-sided — a membership only becomes ACTIVE when both parties act. Visibility is derived — where a stylist appears is computed, never stored.</div>
+    <ol class="tl">
+      <li><strong>Customer</strong> signs up → a USER, nothing else. No membership needed to book.</li>
+      <li><strong>Salon owner</strong> signs up → creates her salon page → an OWNER membership comes out of it.</li>
+      <li><strong>Employee</strong> — the owner sends an invitation; the person signs up herself and accepts. Invite-only, never the other way.</li>
+      <li><strong>Renter</strong> — either direction: the owner invites her, or she requests a seat and the owner accepts.</li>
+      <li><strong>Jobless stylist</strong> — profile done, no accepted seat: hidden from the Stylists List and the map, but searchable, profile viewable.</li>
+      <li><strong>Removal</strong> — a status change only. The owner can take the chair away, never the person.</li>
+    </ol>
+  </section>
+
+  <section>
+    <p class="eyebrow">Full details</p>
+    <h2>The flows</h2>
+
+    <div class="flowhead"><h3>Customer signup</h3></div>
+    <p>Just a <strong>USER record</strong> — no membership. A BOOKING points at the customer and the center directly; a CUSTOMER membership is only ever created implicitly, for history and favorites.</p>
+    <div class="panelbox"><pre class="flow">signs up  →  USER created  →  books as customer
+                              (no MEMBERSHIP row)</pre></div>
+
+    <div class="flowhead"><h3>Salon creation</h3><span class="badge">owner</span></div>
+    <p>The owner is the founder — no invitation needed. The salon-creation procedure ends with a <strong>MEMBERSHIP of kind OWNER</strong>, status ACTIVE. Ownership is a membership, never a foreign key on CENTER.</p>
+    <div class="panelbox"><pre class="flow">signs up  →  USER  →  "create my salon"  →  CENTER + MEMBERSHIP(OWNER · ACTIVE)</pre></div>
+
+    <div class="flowhead"><h3>Employee</h3><span class="badge">invite-only</span></div>
+    <p>The owner <strong>invites</strong>; she never creates the account. The invitation is a MEMBERSHIP row of kind EMPLOYEE, status INVITED, with no user yet. The person opens the link, signs up — <em>her own</em> USER, hers for life — and accepts.</p>
+    <div class="panelbox"><pre class="flow"><span class="hl">Owner:</span>    "add employee"  →  MEMBERSHIP(EMPLOYEE · INVITED · user_id null)
+<span class="hl">Person:</span>   opens link  →  signs up (her own USER)  →  accepts
+<span class="hl">System:</span>   user_id ← her  ·  status ← ACTIVE
+
+declined or revoked  →  REJECTED</pre></div>
+
+    <div class="flowhead"><h3>Renter — the owner invites</h3><span class="badge">direction 1</span></div>
+    <p>Identical to the employee flow, with kind RENTER. The owner sends an invitation; the stylist signs up and accepts.</p>
+    <div class="panelbox"><pre class="flow"><span class="hl">Owner:</span>    "add renter"  →  MEMBERSHIP(RENTER · INVITED · user_id null)
+<span class="hl">Stylist:</span>  opens link  →  signs up (her own USER)  →  accepts
+<span class="hl">System:</span>   user_id ← her  ·  status ← ACTIVE</pre></div>
+
+    <div class="flowhead"><h3>Renter — the stylist requests</h3><span class="badge">direction 2</span></div>
+    <p>The stylist already has her account and profile; the deal with the salon may already exist offline — the request just <strong>records it on the platform</strong>. Her row carries her user_id from the start; it goes ACTIVE when the owner accepts. If an invite and a request exist for the same pair, the first acceptance settles it and the other row is dropped.</p>
+    <div class="panelbox"><pre class="flow"><span class="hl">Stylist:</span>  "request a seat at Salon X"  →  MEMBERSHIP(RENTER · REQUESTED · user_id her)
+<span class="hl">Owner:</span>    accepts  →  status ← ACTIVE
+
+declined or cancelled  →  REJECTED</pre></div>
+
+    <div class="flowhead"><h3>Stylist onboarding</h3><span class="badge">the skipped question</span></div>
+    <p>Declaring herself a stylist and completing the profile is what creates her <strong>OPERATOR page</strong> — the thing that is searchable. Then she is asked <strong>"which salon do you work for now?"</strong> Naming a salon creates a REQUESTED row there — she does <em>not</em> appear on that salon's page until the owner accepts, so nobody can attach herself to a salon uninvited. Skipping the question shows the notice.</p>
+    <div class="panelbox"><pre class="flow">signs up  →  completes profile  →  "I am a stylist"  →  OPERATOR page created
+→  "which salon do you work for now?"
+    →  names a salon  →  REQUESTED row  →  owner accepts  →  she is visible
+    →  skips  →  notice shown (below) · she can send a request any time later</pre></div>
+    <div class="notice"><span class="lbl">The notice</span>"Profile completed. You won't appear in the Stylists List until a salon accepts your seat — until then you're an inactive stylist."</div>
+
+    <div class="flowhead"><h3>Removal</h3><span class="badge">the gossip scenario</span></div>
+    <p>The case you raised: the owner removes a renter over a falling-out. Removal is a <strong>status change on one membership row</strong> — nothing is deleted. The person keeps her account, her profile page, her global calendar, and her booking history; her chair disappears from the salon's page and her future blocks tagged to that salon become void. Afterwards she can accept an invite elsewhere, request a seat elsewhere, or request independence — <em>the owner can take the chair away, never the person</em>.</p>
+    <div class="panelbox"><pre class="flow"><span class="hl">Owner:</span>    "remove renter"  →  MEMBERSHIP ← REMOVED
+<span class="hl">Stylist keeps:</span> USER · OPERATOR page · global calendar · booking history
+<span class="hl">Stylist loses:</span> her chair on the salon's page · her future blocks there
+<span class="hl">Next:</span>     accept an invite elsewhere · request a seat elsewhere ·
+            go independent (ROLE_CHANGE_REQUEST → her own Stylist CENTER)</pre></div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Derived, never stored</p>
+    <h2>Visibility tiers</h2>
+    <p class="lede">Where a stylist appears is computed from her memberships and her own CENTER — like the seat pool, there is no "inactive" field anywhere to keep in sync. The same rule covers everyone: a removed employee lands in the jobless tier automatically.</p>
+    <div class="tierswrap">
+      <table class="tiers">
+        <tr><th>Tier</th><th>Stylists List &amp; Map</th><th>Searchable</th><th>Profile viewable</th><th>Who</th></tr>
+        <tr><td><strong>Active</strong></td><td class="yes">shown</td><td class="yes">yes</td><td class="yes">yes</td><td>≥1 ACTIVE seat (RENTER membership), or her own Stylist CENTER</td></tr>
+        <tr><td><strong>Jobless / inactive</strong></td><td class="no">hidden</td><td class="yes">yes</td><td class="yes">yes</td><td>OPERATOR page exists, no ACTIVE seat</td></tr>
+        <tr><td><strong>Plain user</strong></td><td class="no">—</td><td class="no">no</td><td class="no">no profile</td><td>never declared herself a stylist</td></tr>
+      </table>
+    </div>
+    <p class="lede">The fake-stylist case closes itself: a random signup is just a customer. She cannot appear under a salon without that salon's accepted invite or request, and she cannot run a visible independent storefront until it passes a verification gate — a later design.</p>
+  </section>
+
+  <section>
+    <p class="eyebrow">One entity, six states</p>
+    <h2>Membership lifecycle</h2>
+    <p class="lede">Everything above is one MEMBERSHIP row moving between six statuses. The two pending directions meet in the same ACTIVE.</p>
+    <div class="panelbox"><pre class="flow">INVITED ── person accepts ────────────► ACTIVE
+REQUESTED ── owner accepts ────────────► ACTIVE
+INVITED / REQUESTED ── declined, revoked, cancelled ──► REJECTED
+ACTIVE ── owner removes, or person leaves ──► REMOVED
+ACTIVE ── account deactivated ──► DEACTIVATED</pre></div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Model impact</p>
+    <h2>What changed in the entities</h2>
+    <ul class="changed">
+      <li><code>MEMBERSHIP.status</code>: ACTIVE | INVITED | REQUESTED | REMOVED | REJECTED | DEACTIVATED</li>
+      <li><code>MEMBERSHIP.user_id</code>: nullable — null while INVITED, until the invitee claims the row</li>
+      <li><code>OPERATOR</code>: the page is created when she declares herself a stylist and completes her profile; until then she is only a USER</li>
+      <li>Nothing else moved: still 10 entities, 15 relationships. The visibility tiers and the seat pool are derived, not stored.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="eyebrow">Status</p>
+    <h2>Settled, and what's left</h2>
+    <div class="callout"><strong>Settled (2026-12-28):</strong> a renter's chair never joins the salon's seat pool — customers always book her directly, at her own prices. What's left: the independent-storefront verification gate needs its own design, and the overall design awaits your approval. Full checklist: <a href="entities-design.html">entities page</a> · spec: <code>superpowers/specs/2026-12-27-entities-design.md</code></div>
+  </section>
+
+  <footer>~/projects/cosmetics-platform/docs/business-logic.html · design state 2026-12-28 · no implementation code yet</footer>
+</div>

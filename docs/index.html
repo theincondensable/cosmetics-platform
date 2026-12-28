@@ -1,0 +1,83 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Cosmetics Platform</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Design plan — the project webpage: same salon-and-ledger system (berry accent, warm-grey neutrals, Fraunces / Inter / Plex Mono). Home = hero + status + one card per design section; a new era adds a new card. */
+:root{
+  --bg:#FBF8FA; --panel:#FFFFFF; --ink:#2A2128; --muted:#756873; --line:#E9DFE6;
+  --accent:#A53A6C; --accent-soft:#F6E9F0; --code:#3A2B33;
+  --font-display:"Fraunces",Georgia,serif; --font-body:"Inter",system-ui,-apple-system,sans-serif; --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg:#17131A; --panel:#201A24; --ink:#EFE7EC; --muted:#A698A3; --line:#3B3140; --accent:#D97BA3; --accent-soft:#33202C; --code:#D8C6D2; color-scheme:dark } }
+:root[data-theme="dark"]{ --bg:#17131A; --panel:#201A24; --ink:#EFE7EC; --muted:#A698A3; --line:#3B3140; --accent:#D97BA3; --accent-soft:#33202C; --code:#D8C6D2; color-scheme:dark }
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:var(--font-body); font-size:15.5px; line-height:1.65;
+  padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px)); padding-block:3rem 4rem;
+}
+.wrap{ max-width:920px; margin-inline:auto; }
+.nav{ display:flex; gap:16px; align-items:baseline; flex-wrap:wrap; border-bottom:1px solid var(--line); padding-bottom:12px; margin-bottom:2.2rem; }
+.nav .brand{ font-family:var(--font-display); font-weight:600; font-size:15.5px; color:var(--ink); text-decoration:none; margin-right:auto; }
+.nav a{ color:var(--muted); text-decoration:none; font-size:13.5px; }
+.nav a:hover{ color:var(--accent); }
+.nav a.on{ color:var(--accent); font-weight:600; }
+.eyebrow{ font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); font-weight:600; }
+h1{ font-family:var(--font-display); font-weight:600; font-size:clamp(1.9rem,4vw,2.4rem); line-height:1.15; margin:.45em 0 .55em; text-wrap:balance; }
+.lede{ color:var(--muted); max-width:64ch; }
+.lede strong{ color:var(--ink); }
+h2{ font-family:var(--font-display); font-weight:500; font-size:1.35rem; margin:0 0 .5rem; text-wrap:balance; }
+section{ margin-top:2.6rem; }
+.status{ display:flex; gap:8px; flex-wrap:wrap; margin-top:1rem; }
+.badge{ display:inline-block; font-size:11px; font-weight:600; padding:2px 9px; border-radius:999px; border:1px solid var(--line); color:var(--muted); white-space:nowrap; }
+.badge.ok{ background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
+.cards{ display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr)); gap:14px; margin-top:1rem; }
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 18px; min-width:0; text-decoration:none; color:var(--ink); display:block; }
+.card:hover{ border-color:var(--accent); }
+.card h3{ margin:0; font-family:var(--font-mono); font-weight:500; font-size:14px; display:flex; justify-content:space-between; gap:8px; align-items:baseline; }
+.card h3 .arrow{ color:var(--accent); font-weight:400; }
+.card p{ font-size:14px; color:var(--muted); margin:.4rem 0 0; }
+.card.soon{ border-style:dashed; background:transparent; }
+.card.soon h3{ color:var(--muted); }
+.note{ background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin-top:1rem; font-size:14.5px; }
+.note strong{ color:var(--ink); }
+footer{ margin-top:3rem; font-size:12.5px; color:var(--muted); border-top:1px solid var(--line); padding-top:1rem; font-family:var(--font-mono); }
+</style>
+
+<div class="wrap">
+  <nav class="nav">
+    <a class="brand" href="index.html">Cosmetics Platform</a>
+    <a class="on" href="index.html">Home</a>
+    <a href="business-logic.html">Business Logic</a>
+    <a href="entities-design.html">Entities</a>
+    <a href="erd.html">ERD</a>
+  </nav>
+
+  <p class="eyebrow">Design docs · 2026-12-28 · no code yet</p>
+  <h1>Cosmetics Platform</h1>
+  <p class="lede">A booking platform for cosmetics and beauty services. A customer books a service at a <strong>Center</strong> — a Salon, SPA, or beauty clinic — or with an <strong>independent Stylist</strong> who rents a chair inside a salon and works on her own. Reference products: Fresha, Booksy.</p>
+  <div class="status">
+    <span class="badge ok">10 entities · 15 relationships</span>
+    <span class="badge ok">flows agreed</span>
+    <span class="badge ok">seat mode: A settled</span>
+    <span class="badge">design approval: pending</span>
+  </div>
+
+  <section>
+    <p class="eyebrow">Sections</p>
+    <h2>The design, by topic</h2>
+    <div class="cards">
+      <a class="card" href="business-logic.html"><h3>Business Logic <span class="arrow">→</span></h3><p>Who creates whom, how a person joins a salon, and where a stylist shows up — short version first, then in full.</p></a>
+      <a class="card" href="entities-design.html"><h3>Entities <span class="arrow">→</span></h3><p>The ten entities and their relationships, the two booking modes, and the checklist of calls awaiting your veto.</p></a>
+      <a class="card" href="erd.html"><h3>ERD <span class="arrow">→</span></h3><p>The entity-relationship diagram with notes, plus the detailed reasoning behind every entity's shape.</p></a>
+      <div class="card soon"><h3>The next era <span>…</span></h3><p>Payments, notifications, reviews, marketing — each new design gets its own page and a new card here.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">How this site works</p>
+    <h2>One page per era</h2>
+    <div class="note">Every design topic is one section of the site. When a new era is designed, it gets a new page in the navigation and a new card above — the older sections stay exactly as they were. The source of truth is the spec in <strong>superpowers/specs/</strong>; these pages are its readable face.</div>
+  </section>
+
+  <footer>~/projects/cosmetics-platform/docs/index.html · design state 2026-12-28 · hosted on GitHub Pages (pending first push)</footer>
+</div>

@@ -1,0 +1,182 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Cosmetics Platform ERD</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Design plan — same salon-and-ledger system as the sibling pages: berry accent, warm-grey neutrals, Fraunces / Inter / Plex Mono. One column: summary, live Mermaid diagram, notes, links to the source files. */
+:root{
+  --bg:#FBF8FA; --panel:#FFFFFF; --ink:#2A2128; --muted:#756873; --line:#E9DFE6;
+  --accent:#A53A6C; --accent-soft:#F6E9F0; --code:#3A2B33;
+  --font-display:"Fraunces",Georgia,serif; --font-body:"Inter",system-ui,-apple-system,sans-serif; --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg:#17131A; --panel:#201A24; --ink:#EFE7EC; --muted:#A698A3; --line:#3B3140; --accent:#D97BA3; --accent-soft:#33202C; --code:#D8C6D2; color-scheme:dark } }
+:root[data-theme="dark"]{ --bg:#17131A; --panel:#201A24; --ink:#EFE7EC; --muted:#A698A3; --line:#3B3140; --accent:#D97BA3; --accent-soft:#33202C; --code:#D8C6D2; color-scheme:dark }
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:var(--font-body); font-size:15.5px; line-height:1.65;
+  padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px)); padding-block:3rem 4rem;
+}
+.wrap{ max-width:920px; margin-inline:auto; }
+.nav{ display:flex; gap:16px; align-items:baseline; flex-wrap:wrap; border-bottom:1px solid var(--line); padding-bottom:12px; margin-bottom:2.2rem; }
+.nav .brand{ font-family:var(--font-display); font-weight:600; font-size:15.5px; color:var(--ink); text-decoration:none; margin-right:auto; }
+.nav a{ color:var(--muted); text-decoration:none; font-size:13.5px; }
+.nav a:hover{ color:var(--accent); }
+.nav a.on{ color:var(--accent); font-weight:600; }
+.eyebrow{ font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); font-weight:600; }
+h1{ font-family:var(--font-display); font-weight:600; font-size:clamp(1.9rem,4vw,2.4rem); line-height:1.15; margin:.45em 0 .55em; text-wrap:balance; }
+.lede{ color:var(--muted); max-width:64ch; }
+.lede strong{ color:var(--ink); }
+h2{ font-family:var(--font-display); font-weight:500; font-size:1.35rem; margin:0 0 .5rem; text-wrap:balance; }
+section{ margin-top:2.6rem; }
+.panelbox{ background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px; overflow-x:auto; margin-top:1rem; }
+figure{ margin:1rem 0 0; }
+figcaption{ font-size:13px; color:var(--muted); margin-top:.7rem; max-width:72ch; }
+.notes{ list-style:none; padding:0; margin-top:1rem; display:grid; gap:8px; }
+.notes li{ display:flex; gap:12px; align-items:baseline; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 14px; font-size:14px; min-width:0; }
+.notes li::before{ content:"·"; color:var(--accent); font-weight:700; }
+.links{ display:flex; gap:10px; flex-wrap:wrap; margin-top:1rem; }
+.links a{ font-size:13.5px; color:var(--accent); text-decoration:none; border:1px solid var(--accent); border-radius:999px; padding:4px 12px; }
+.links a:hover{ background:var(--accent-soft); }
+footer{ margin-top:3rem; font-size:12.5px; color:var(--muted); border-top:1px solid var(--line); padding-top:1rem; font-family:var(--font-mono); }
+</style>
+
+<div class="wrap">
+  <nav class="nav">
+    <a class="brand" href="index.html">Cosmetics Platform</a>
+    <a href="index.html">Home</a>
+    <a href="business-logic.html">Business Logic</a>
+    <a href="entities-design.html">Entities</a>
+    <a class="on" href="erd.html">ERD</a>
+  </nav>
+
+  <p class="eyebrow">Entity relationship diagram · 2026-12-28</p>
+  <h1>Entity Relationship Diagram</h1>
+  <p class="lede">Ten entities describe the platform. Every person is one <strong>USER</strong>; their relationship with a business is a <strong>MEMBERSHIP</strong> (owner, employee, renter, or customer). CENTERs offer SERVICES through OFFERINGs; an operator's calendar is a set of SCHEDULE_BLOCKs; a BOOKING lands on a customer, center, and service, and optionally on an operator; ROLE_CHANGE_REQUEST records lifecycle transitions. All entities are connected — nothing is orphaned — and the seat pool and visibility tiers are deliberately <strong>not</strong> entities (they are derived from memberships and schedules).</p>
+
+  <section>
+    <p class="eyebrow">Diagram</p>
+    <h2>The entity map</h2>
+    <figure>
+      <div class="panelbox">
+<pre class="mermaid">
+erDiagram
+    USER ||--o| OPERATOR : "has profile"
+    USER ||--o{ MEMBERSHIP : "joined as"
+    CENTER ||--o{ MEMBERSHIP : "has"
+    CENTER ||--o{ OFFERING : "offers"
+    SERVICE ||--o{ OFFERING : "offered as"
+    MEMBERSHIP ||--o{ OPERATOR_SERVICE : "offers here"
+    SERVICE ||--o{ OPERATOR_SERVICE : "performed as"
+    OPERATOR ||--o{ SCHEDULE_BLOCK : "calendar"
+    MEMBERSHIP ||--o{ SCHEDULE_BLOCK : "renter block tagged"
+    BOOKING ||--o{ SCHEDULE_BLOCK : "reserved as"
+    USER ||--o{ BOOKING : "customer books"
+    CENTER ||--o{ BOOKING : "at"
+    SERVICE ||--o{ BOOKING : "for"
+    OPERATOR ||--o{ BOOKING : "performs"
+    USER ||--o{ ROLE_CHANGE_REQUEST : "requests"
+
+    USER {
+        int id PK
+        string name
+        string phone
+        string email
+        string auth
+        string status "ACTIVE | DEACTIVATED"
+    }
+    OPERATOR {
+        int id PK
+        int user_id FK "1:1 to USER"
+        string bio
+        string photo
+    }
+    CENTER {
+        int id PK
+        string name
+        string type "SALON | SPA | BEAUTY_CLINIC | STYLIST"
+        bool default_operator_choice
+    }
+    MEMBERSHIP {
+        int id PK
+        int user_id FK "nullable until claimed"
+        int center_id FK
+        string kind "OWNER | EMPLOYEE | RENTER | CUSTOMER"
+        string status "ACTIVE | INVITED | REQUESTED | REMOVED | REJECTED | DEACTIVATED"
+    }
+    SERVICE {
+        int id PK
+        string name
+        string category
+    }
+    OFFERING {
+        int id PK
+        int center_id FK
+        int service_id FK
+        decimal price
+        int duration_minutes
+        bool allows_operator_choice
+    }
+    OPERATOR_SERVICE {
+        int id PK
+        int membership_id FK
+        int service_id FK
+        decimal own_price "nullable"
+    }
+    SCHEDULE_BLOCK {
+        int id PK
+        int operator_id FK
+        int membership_id FK "nullable - renter salon tag"
+        int booking_id FK "nullable - BOOKED blocks"
+        datetime starts_at
+        datetime ends_at
+        string kind "WORKING | BOOKED | UNAVAILABLE"
+    }
+    BOOKING {
+        int id PK
+        int user_id FK "customer"
+        int center_id FK
+        int service_id FK
+        int operator_id FK "nullable - hidden in seat mode"
+        datetime starts_at
+        datetime ends_at
+        string status
+    }
+    ROLE_CHANGE_REQUEST {
+        int id PK
+        int user_id FK
+        string from_kind
+        string to_kind "INDEPENDENT | OWNER"
+        string status
+    }
+</pre>
+      </div>
+      <figcaption>Live-rendered from the Mermaid source in <code>erd/erd.mmd</code>. Ownership is a MEMBERSHIP of kind OWNER, not a foreign key.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <p class="eyebrow">Notes</p>
+    <h2>What the diagram says</h2>
+    <ul class="notes">
+      <li><strong>10 entities, 15 relationships, nothing orphaned.</strong> Every entity is reachable from USER or CENTER; ROLE_CHANGE_REQUEST connects only to USER, by design.</li>
+      <li><strong>A membership goes ACTIVE only when both parties act</strong> — INVITED (owner sent an invite, user_id null until the invitee claims it) or REQUESTED (stylist asked for a seat), accepted by the other side. Employees are invite-only; renters flow either way. Removal is a status change: the person keeps her USER, page, calendar, and history.</li>
+      <li><strong>The seat pool is derived</strong>, not stored: a center's pool is its employed operators' WORKING blocks with gaps. Seat mode is settled as A — renter blocks never join the pool.</li>
+      <li><strong>Visibility tiers are derived</strong>: active (an ACTIVE RENTER membership or her own Stylist CENTER) → lists + map; jobless (OPERATOR page, no active seat) → searchable only; plain user → nothing shown.</li>
+      <li><strong>BOOKING ↔ SCHEDULE_BLOCK</strong> comes from the design's prose ("BOOKED blocks point at a BOOKING") — included for completeness.</li>
+    </ul>
+    <div class="links">
+      <a href="erd/erd.svg">Full rendered diagram (SVG)</a>
+      <a href="erd/entities.md">Every entity in detail</a>
+      <a href="erd/erd.md">Summary + source (Markdown)</a>
+    </div>
+  </section>
+
+  <footer>~/projects/cosmetics-platform/docs/erd.html · design state 2026-12-28 · no implementation code yet</footer>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<script>
+mermaid.initialize({
+  startOnLoad: true,
+  theme: (document.documentElement.dataset.theme === "dark" || (document.documentElement.dataset.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)) ? "dark" : "neutral",
+  er: { useMaxWidth: true }
+});
+</script>
