@@ -1,6 +1,6 @@
 # Cosmetics Platform — What We've Covered So Far
 
-> Coverage summary · last updated 2026-12-28 · **status: design only, zero implementation code yet**
+> Coverage summary · last updated 2026-12-29 · **status: design approved, zero implementation code yet**
 > Companion to [`superpowers/specs/2026-12-27-entities-design.md`](superpowers/specs/2026-12-27-entities-design.md) and [`erd/erd.md`](erd/erd.md).
 
 ---
@@ -18,6 +18,7 @@ A booking platform for cosmetics/beauty services. A customer books a service at 
 | ERD session | Generated the four ERD deliverables (`.mmd`, `.md`, `.svg`, entities detail `.md`). Verified: **10 entities, 15 relationships, nothing orphaned**. Final visual validation of the SVG was cut off — still pending. |
 | Business-logic session (2026-12-28) | You spotted the bug in "the owner creates the account". We settled the account-creation & membership flows (invite + request directions, jobless-stylist visibility tiers), updated the spec and every ERD deliverable, and produced `business-logic.html`. |
 | Seat-mode settlement (2026-12-28) | You picked **A**: a renter's chair never joins the salon's seat pool. Also chose **GitHub Pages** for the project webpage — the site skeleton now lives in `docs/` (index + nav + sections). |
+| Checklist pass (2026-12-29) | You went through all 16 calls: renamed the booking modes to **by_customer / by_center**, added the salon's **center-scoped read** over bookings, **overlap validation** at set-time on the global calendar, and the **removal-first** independence sequence. **Design approved.** |
 
 ## 3. The domain model (10 entities)
 
@@ -28,7 +29,7 @@ A booking platform for cosmetics/beauty services. A customer books a service at 
 | **CENTER** | decided | The bookable business unit. One entity whose `type` covers SALON \| SPA \| BEAUTY_CLINIC \| STYLIST. No owner FK — ownership is an OWNER membership. |
 | **MEMBERSHIP** | decided | The User ↔ Center edge. Everything per-salon lives here: kind (OWNER \| EMPLOYEE \| RENTER \| CUSTOMER), status (ACTIVE \| INVITED \| REQUESTED \| REMOVED \| REJECTED \| DEACTIVATED), offered skills, prices. |
 | **SERVICE** | decided | Global catalog entry (nails, hair, facial, …) — one referenceable thing across all centers. |
-| **OFFERING** | proposal | Center × Service with price, duration, and the `allows_operator_choice` booking-mode flag (per service, center default as fallback). |
+| **OFFERING** | proposal | Center × Service with price, duration, and the `booking_mode` (BY_CUSTOMER \| BY_CENTER, per service, center default as fallback). |
 | **OPERATOR_SERVICE** | proposal | Which services an operator offers at a specific center, with optional own price. |
 | **SCHEDULE_BLOCK** | proposal | One calendar entry on an operator's **one global calendar**, tagged with the salon it belongs to (renter's "2 days Salon A, 2 days Salon B"). |
 | **BOOKING** | proposal | Customer × center × service × operator × time slot. `operator_id` nullable at creation — hidden-but-assigned in seat mode. |
@@ -43,7 +44,10 @@ A booking platform for cosmetics/beauty services. A customer books a service at 
 - **Two kinds of operator, split by who owns the calendar**:
   - **Employee** — belongs to exactly one salon; salon manages hours; part of that salon's seat pool.
   - **Independent (chair-renter)** — owns her schedule; may rent at 1+ salons; one global calendar prevents double-booking across salons automatically.
-- **Role-change lifecycle**: operator → independent stylist → salon owner, without losing the account. Removal = membership status change / soft-delete, so comebacks are easy.
+- **Role-change lifecycle**: operator → independent stylist → salon owner, without losing the account. Removal = membership status change / soft-delete, so comebacks are easy. Employment ends first (removal or leaving), *then* the independence request is filed (agreed 2026-12-29).
+- **Booking modes named by you**: **by_customer** (she picks her operator) vs **by_center** (the system assigns from the seat pool, hidden), per service with a center default.
+- **Center-scoped read**: a salon's owner sees every booking at her center — including her renters' chairs — read-only; other centers stay invisible.
+- **Overlap validation**: every calendar edit is checked against the operator's global calendar; overlapping intervals are rejected at set-time with a message naming the conflict — same-day, non-overlapping intervals are fine.
 
 ## 5. Account creation & membership flows (agreed 2026-12-28)
 
@@ -82,9 +86,8 @@ Payments, notifications, reviews, marketing, frontend — later designs. The sea
     └── entities.md                                     ← every entity in detail, with the reasoning behind its shape
 ```
 
-## 9. What's next (pending)
+## 9. What's next
 
-1. **A veto pass over the 16-call checklist** in the spec (the A/B fork — item 1 — is already settled).
-2. Approve the design → next step is an **implementation plan**.
-3. Finish the visual validation of the site pages (was interrupted; Firefox snap lock blocked the screenshot approach).
-4. GitHub Pages: create the repo → push → enable Pages from `/docs`.
+1. **The design is approved (2026-12-29).** Next step: the **implementation plan** — stack and locale choices come first.
+2. The independent-storefront verification gate needs its own design later.
+3. Finish the visual validation of the site pages (Firefox snap lock blocked the screenshot approach last time).

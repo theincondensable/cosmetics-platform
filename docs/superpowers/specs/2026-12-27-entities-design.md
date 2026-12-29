@@ -1,7 +1,7 @@
 # Cosmetics Platform — Entity Design
 
 - Date: 2026-12-27
-- Status: draft, not yet approved — account-creation & membership flows agreed, seat-mode fork settled as A (2026-12-28)
+- Status: approved (2026-12-29)
 - Context: design sessions in Claude Code (home project). No codebase exists yet.
 
 ## Intent and why
@@ -12,7 +12,7 @@ A booking platform for cosmetics/beauty services. A customer books a service at 
 
 - One CENTER entity whose type covers Salon, SPA, beauty clinic, and Stylist.
 - One USER account per person; every role is a membership, never a duplicate account.
-- Both booking modes: operator choice and seat allocation.
+- Both booking modes: **by_customer** (the customer picks the operator) and **by_center** (seat allocation) — named by the partner.
 - Employee operators vs independent chair-renters; renters at 1+ salons with self-owned schedules tagged per salon.
 - Lifecycle: operator → independent stylist → salon owner without losing the account; removal via deactivation/soft-delete.
 
@@ -54,7 +54,7 @@ Decisions the partner made are stated as such; everything else is my call, marke
 
 **USER** — one account per person. Every Operator is a User; a person can be a customer at some centers and an operator at others. `[my call]` fields: name, phone, email, auth, account status (ACTIVE | DEACTIVATED). Deactivation is the soft-delete the partner asked for; reactivation possible.
 
-**CENTER** — the bookable business unit. `type`: SALON | SPA | BEAUTY_CLINIC | STYLIST (the partner's four types). A Stylist-type Center is an independent professional's own storefront. `[my call]` fields: name, type, profile, `default_operator_choice` flag (overridable per offering). Ownership is a MEMBERSHIP of kind OWNER — no separate owner FK (settled: "remove membership at salon A, create Center + owner membership"). `[my call]` An independent operator's direct-booking channel is their own Stylist-type CENTER, auto-created when they become independent; even while renting at salons, direct bookings route through it.
+**CENTER** — the bookable business unit. `type`: SALON | SPA | BEAUTY_CLINIC | STYLIST (the partner's four types). A Stylist-type Center is an independent professional's own storefront. `[my call]` fields: name, type, profile, `default_booking_mode` (BY_CUSTOMER | BY_CENTER, overridable per offering). Ownership is a MEMBERSHIP of kind OWNER — no separate owner FK (settled: "remove membership at salon A, create Center + owner membership"). `[my call]` An independent operator's direct-booking channel is their own Stylist-type CENTER, auto-created when they become independent; even while renting at salons, direct bookings route through it.
 
 **OPERATOR** — the service-performing identity, 1:1 with USER (settled: "A Stylist is an Operator after all, and every Operator should be a User"). Profile: name, photo, bio. Skills: services they can perform (nails, hair, …). A **Stylist is an Operator who works independently**, not a separate entity. The employee/renter kind lives on MEMBERSHIP `[my call]` — one person could be employed at one salon and rent at another — and `OPERATOR.kind` is derived: INDEPENDENT when they hold a RENTER membership or their own Stylist-type CENTER, else EMPLOYEE. The OPERATOR page is created when a person declares herself a stylist and completes the profile; until then she is only a USER (agreed 2026-12-28).
 - EMPLOYEE: belongs to exactly one salon; the salon manages their hours; part of the salon's seat pool.
@@ -64,7 +64,7 @@ Decisions the partner made are stated as such; everything else is my call, marke
 
 **SERVICE** — global catalog entry (nails, hair, …). Per-center reality lives in offerings.
 
-**OFFERING** `[my call]` — Center × Service with price and duration. The `allows_operator_choice` flag lives here (my call) so a salon can enable operator selection per service, with a center-level default.
+**OFFERING** `[my call]` — Center × Service with price and duration. The `booking_mode` (BY_CUSTOMER | BY_CENTER) lives here (my call) so a salon can set the mode per service, with the center's `default_booking_mode` as fallback.
 
 **OPERATOR_SERVICE** `[my call, naming]` — which services a specific operator offers at a specific center, with optional own price when it differs from the salon's list. Ties a MEMBERSHIP to SERVICES. `[my call]` When a customer explicitly picks an operator, the booking prices at the operator's own price; in seat mode the salon's OFFERING price applies.
 
@@ -74,7 +74,7 @@ Decisions the partner made are stated as such; everything else is my call, marke
 
 **ROLE_CHANGE_REQUEST** `[my call]` — the lifecycle the partner described: an operator requests to become an independent Stylist or a Salon Owner. On approval, membership kind and schedule ownership change; the User account persists.
 
-**Seat pool** — a derived concept, not an entity `[my call]`: the set of a center's EMPLOYEE operators with WORKING gaps. Seat-allocation mode = `allows_operator_choice` off; the system assigns `BOOKING.operator_id` from the pool and the customer never sees a choice (the partner's 3-nailists example).
+**Seat pool** — a derived concept, not an entity `[my call]`: the set of a center's EMPLOYEE operators with WORKING gaps. Seat-allocation mode = `booking_mode` BY_CENTER; the system assigns `BOOKING.operator_id` from the pool and the customer never sees a choice (the partner's 3-nailists example).
 
 ### Relationships
 
@@ -127,11 +127,11 @@ Flows:
 ## Calls I made (check these while reading)
 
 1. Seat mode for renters: Approach A (her chair is not in the salon's pool) — settled with the partner, 2026-12-28.
-2. `allows_operator_choice` on OFFERING, default on CENTER.
-3. BOOKING carries a hidden assigned `operator_id` in seat mode.
-4. SCHEDULE_BLOCK has a nullable membership tag for renter blocks.
+2. `booking_mode` BY_CUSTOMER | BY_CENTER on OFFERING, `default_booking_mode` on CENTER (named by the partner, 2026-12-29).
+3. BOOKING carries a hidden assigned `operator_id` in seat mode. Center-scoped read visibility (agreed): a salon's owner sees every booking at her center — including her renters' bookings on her chairs — read-only; bookings at other centers stay invisible.
+4. SCHEDULE_BLOCK has a nullable membership tag for renter blocks. Overlap validation (agreed): any calendar edit is checked against the operator's global calendar; overlapping intervals are rejected with a message naming the conflict — same-day, non-overlapping intervals are fine.
 5. OPERATOR_SERVICE join for per-center offered skills and own prices.
-6. ROLE_CHANGE_REQUEST entity for the lifecycle.
+6. ROLE_CHANGE_REQUEST entity for the lifecycle. Sequence (agreed): employment ends first (owner removes / person leaves → REMOVED), then the request to become INDEPENDENT (or OWNER) is reviewed and approved.
 7. Ownership is a MEMBERSHIP of kind OWNER; no separate owner FK on CENTER.
 8. The seat pool is derived from employee schedules, never stored.
 9. Employee/renter kind lives on MEMBERSHIP; `OPERATOR.kind` is derived.

@@ -1,8 +1,9 @@
 %% Cosmetics Platform — Entity Relationship Diagram
-%% Design state 2026-12-28 — generated from docs/superpowers/specs/2026-12-27-entities-design.md
+%% Design state 2026-12-29 (approved) — generated from docs/superpowers/specs/2026-12-27-entities-design.md
 %% Legend: entities marked [proposal] were added by Claude; the others were decided with the owner.
 %% Agreed 2026-12-28: membership invite/request directions, visibility tiers (derived).
 %% Settled 2026-12-28: seat mode for renters = Approach A (her chair never joins a salon's seat pool).
+%% Approved 2026-12-29: booking_mode BY_CUSTOMER/BY_CENTER, center-scoped read, overlap validation, removal-first sequence.
 
 erDiagram
     USER ||--o| OPERATOR : "has profile"
@@ -39,7 +40,7 @@ erDiagram
         int id PK
         string name
         string type "SALON | SPA | BEAUTY_CLINIC | STYLIST"
-        bool default_operator_choice
+        string default_booking_mode "BY_CUSTOMER | BY_CENTER"
     }
     MEMBERSHIP {
         int id PK
@@ -59,7 +60,7 @@ erDiagram
         int service_id FK
         decimal price
         int duration_minutes
-        bool allows_operator_choice
+        string booking_mode "BY_CUSTOMER | BY_CENTER"
     }
     OPERATOR_SERVICE {
         int id PK

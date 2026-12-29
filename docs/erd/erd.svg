@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Cosmetics Platform — Entity Relationship Diagram
-     Design state 2026-12-28. Hand-rendered from erd.mmd (no mermaid-cli available on this machine).
+     Design state 2026-12-29 (approved). Hand-rendered from erd.mmd (no mermaid-cli available on this machine).
      Solid border = decided with the owner · dashed berry border = Claude's proposal.
      Agreed 2026-12-28: membership invite/request directions, visibility tiers (derived).
-     Settled 2026-12-28: seat mode for renters = Approach A (her chair never joins a salon's seat pool). -->
+     Settled 2026-12-28: seat mode for renters = A (her chair never joins a salon's seat pool).
+     Approved 2026-12-29: booking_mode BY_CUSTOMER/BY_CENTER, center-scoped read, overlap validation, removal-first. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 1060" width="1280" height="1060" role="img" aria-label="Cosmetics Platform entity relationship diagram: ten entities — User, Operator, Center, Membership, Service, Offering, OperatorService, ScheduleBlock, Booking, RoleChangeRequest — with their relationships and cardinalities.">
   <title>Cosmetics Platform — Entity Relationship Diagram</title>
   <style>
@@ -111,7 +112,7 @@
   <text class="attr" x="54" y="639">id <tspan class="ann">PK</tspan></text>
   <text class="attr" x="54" y="660">name</text>
   <text class="attr" x="54" y="681">type <tspan class="ann">SALON/SPA/CLINIC/STYLIST</tspan></text>
-  <text class="attr" x="54" y="702">default_operator_choice</text>
+  <text class="attr" x="54" y="702">default_booking_mode</text>
 
   <!-- BOOKING (proposal) -->
   <rect class="edp" x="460" y="600" width="260" height="220" rx="8"/>
@@ -135,7 +136,7 @@
   <text class="attr" x="894" y="681">service_id <tspan class="ann">FK</tspan></text>
   <text class="attr" x="894" y="702">price</text>
   <text class="attr" x="894" y="723">duration_minutes</text>
-  <text class="attr" x="894" y="744">allows_operator_choice</text>
+  <text class="attr" x="894" y="744">booking_mode <tspan class="ann">BY_CUSTOMER/BY_CENTER</tspan></text>
 
   <!-- ROLE_CHANGE_REQUEST (proposal) -->
   <rect class="edp" x="40" y="880" width="260" height="150" rx="8"/>
@@ -194,6 +195,6 @@
     <text x="508" y="905">my proposal (pending your veto)</text>
     <text x="470" y="930">seat pool + visibility tiers = derived, not stored · seat mode settled as A (2026-12-28)</text>
     <text x="470" y="955">membership: invite/request → active, removal = status change (agreed 2026-12-28)</text>
-    <text x="470" y="980">design state 2026-12-28 · source: docs/superpowers/specs/2026-12-27-entities-design.md</text>
+    <text x="470" y="980">design state 2026-12-29 (approved) · source: docs/superpowers/specs/2026-12-27-entities-design.md</text>
   </g>
 </svg>

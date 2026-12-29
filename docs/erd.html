@@ -48,7 +48,7 @@ footer{ margin-top:3rem; font-size:12.5px; color:var(--muted); border-top:1px so
     <a class="on" href="erd.html">ERD</a>
   </nav>
 
-  <p class="eyebrow">Entity relationship diagram · 2026-12-28</p>
+  <p class="eyebrow">Entity relationship diagram · 2026-12-29 · approved</p>
   <h1>Entity Relationship Diagram</h1>
   <p class="lede">Ten entities describe the platform. Every person is one <strong>USER</strong>; their relationship with a business is a <strong>MEMBERSHIP</strong> (owner, employee, renter, or customer). CENTERs offer SERVICES through OFFERINGs; an operator's calendar is a set of SCHEDULE_BLOCKs; a BOOKING lands on a customer, center, and service, and optionally on an operator; ROLE_CHANGE_REQUEST records lifecycle transitions. All entities are connected — nothing is orphaned — and the seat pool and visibility tiers are deliberately <strong>not</strong> entities (they are derived from memberships and schedules).</p>
 
@@ -93,7 +93,7 @@ erDiagram
         int id PK
         string name
         string type "SALON | SPA | BEAUTY_CLINIC | STYLIST"
-        bool default_operator_choice
+        string default_booking_mode "BY_CUSTOMER | BY_CENTER"
     }
     MEMBERSHIP {
         int id PK
@@ -113,7 +113,7 @@ erDiagram
         int service_id FK
         decimal price
         int duration_minutes
-        bool allows_operator_choice
+        string booking_mode "BY_CUSTOMER | BY_CENTER"
     }
     OPERATOR_SERVICE {
         int id PK
@@ -161,6 +161,9 @@ erDiagram
       <li><strong>A membership goes ACTIVE only when both parties act</strong> — INVITED (owner sent an invite, user_id null until the invitee claims it) or REQUESTED (stylist asked for a seat), accepted by the other side. Employees are invite-only; renters flow either way. Removal is a status change: the person keeps her USER, page, calendar, and history.</li>
       <li><strong>The seat pool is derived</strong>, not stored: a center's pool is its employed operators' WORKING blocks with gaps. Seat mode is settled as A — renter blocks never join the pool.</li>
       <li><strong>Visibility tiers are derived</strong>: active (an ACTIVE RENTER membership or her own Stylist CENTER) → lists + map; jobless (OPERATOR page, no active seat) → searchable only; plain user → nothing shown.</li>
+      <li><strong>Booking modes (approved 2026-12-29):</strong> BY_CUSTOMER — the customer picks her operator; BY_CENTER — the system assigns from the seat pool, hidden. Per service, with the center's default as fallback.</li>
+      <li><strong>Center-scoped read (approved 2026-12-29):</strong> a salon's owner sees every booking at her center — including her renters' chairs — read-only; other centers' bookings stay invisible.</li>
+      <li><strong>Overlap validation (approved 2026-12-29):</strong> any calendar edit is checked against the operator's global calendar; overlapping intervals are rejected with a message naming the conflict — same-day, non-overlapping intervals are fine.</li>
       <li><strong>BOOKING ↔ SCHEDULE_BLOCK</strong> comes from the design's prose ("BOOKED blocks point at a BOOKING") — included for completeness.</li>
     </ul>
     <div class="links">

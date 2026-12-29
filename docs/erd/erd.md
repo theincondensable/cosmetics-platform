@@ -1,9 +1,10 @@
 # Cosmetics Platform — Entity Relationship Diagram
 
-> Design state · 2026-12-28 · generated from `docs/superpowers/specs/2026-12-27-entities-design.md`
+> Design state · 2026-12-29 (**approved**) · generated from `docs/superpowers/specs/2026-12-27-entities-design.md`
 > No implementation code exists yet — this ERD documents the design as written.
 > Legend: entities marked **[proposal]** were added by Claude; the others were decided with the owner.
 > Agreed 2026-12-28: membership invite/request directions, visibility tiers (derived). Settled: seat mode for renters = A.
+> Approved 2026-12-29: booking_mode BY_CUSTOMER/BY_CENTER, center-scoped read, overlap validation, removal-first sequence.
 
 ## Summary
 
@@ -47,7 +48,7 @@ erDiagram
         int id PK
         string name
         string type "SALON | SPA | BEAUTY_CLINIC | STYLIST"
-        bool default_operator_choice
+        string default_booking_mode "BY_CUSTOMER | BY_CENTER"
     }
     MEMBERSHIP {
         int id PK
@@ -67,7 +68,7 @@ erDiagram
         int service_id FK
         decimal price
         int duration_minutes
-        bool allows_operator_choice
+        string booking_mode "BY_CUSTOMER | BY_CENTER"
     }
     OPERATOR_SERVICE {
         int id PK
@@ -110,6 +111,9 @@ erDiagram
 - **Membership directions (agreed 2026-12-28)**: a MEMBERSHIP becomes ACTIVE only when both parties act — INVITED (owner sent an invite, `user_id` null until the invitee claims it) or REQUESTED (stylist asked for a seat), accepted by the other side. Employees are invite-only; renters flow either way. Removal is a status change (REMOVED): the person keeps her USER, OPERATOR page, calendar, and history.
 - **The seat pool is derived**, not stored: a center's pool is its employed operators' WORKING blocks with gaps. Seat mode is settled as A: renter blocks never join the pool.
 - **Visibility tiers are derived** (agreed 2026-12-28): active (an ACTIVE RENTER membership or her own Stylist CENTER) → lists + map; jobless (OPERATOR page, no active seat) → searchable only; plain user → nothing shown.
+- **Booking modes (approved 2026-12-29):** `booking_mode` BY_CUSTOMER (the customer picks her operator) | BY_CENTER (the system assigns from the seat pool, hidden), per OFFERING with CENTER's `default_booking_mode` as fallback.
+- **Center-scoped read (approved 2026-12-29):** a salon's owner sees every booking at her center — including her renters' chairs — read-only; other centers' bookings stay invisible.
+- **Overlap validation (approved 2026-12-29):** any calendar edit is checked against the operator's global calendar; overlapping intervals are rejected with a message naming the conflict — same-day, non-overlapping intervals are fine.
 - **Seat mode for renters — settled (2026-12-28):** A — an independent stylist's chair stays out of the salon's seat pool; customers always book her directly, at her own prices. B (her chair joins the pool on her tagged days) was considered and dropped.
 
 ## Files

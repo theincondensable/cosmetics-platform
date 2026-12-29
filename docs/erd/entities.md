@@ -2,7 +2,7 @@
 
 Every entity in the design, what it carries, how it connects, and **why it is shaped the way it is**.
 
-> Source: `docs/superpowers/specs/2026-12-27-entities-design.md` · design state 2026-12-28 · no code yet.
+> Source: `docs/superpowers/specs/2026-12-27-entities-design.md` · design state 2026-12-29 · **approved** · no code yet.
 > Markers: **decided** = settled with the owner in our design sessions · **proposal** = added by Claude, pending the owner's veto (see the 12-item calls list in the spec).
 > The account-creation & membership flows (invite/request directions, visibility tiers) were agreed 2026-12-28.
 > Seat mode for renters is settled as **Approach A** (2026-12-28): her chair never joins a salon's seat pool.
@@ -63,7 +63,7 @@ The bookable business unit. One entity whose type covers your four kinds: Salon,
 | id | int | PK | |
 | name | string | | |
 | type | string | | SALON \| SPA \| BEAUTY_CLINIC \| STYLIST |
-| default_operator_choice | bool | | **[proposal]** fallback for the per-service flag |
+| default_booking_mode | string | | BY_CUSTOMER \| BY_CENTER — fallback for the per-service mode |
 
 **Relationships**
 - 1 ↔ N MEMBERSHIP (*has*)
@@ -129,14 +129,14 @@ A Center × Service with the price, duration, and booking-mode switch.
 | service_id | int | FK → SERVICE | |
 | price | decimal | | |
 | duration_minutes | int | | |
-| allows_operator_choice | bool | | the two booking modes, per service |
+| booking_mode | string | | BY_CUSTOMER \| BY_CENTER — the two booking modes, per service |
 
 **Relationships**
 - N ↔ 1 CENTER (*offers*)
 - N ↔ 1 SERVICE (*offered as*)
 
 **Why this shape**
-Price and duration belong to the pairing, not to either side alone. The `allows_operator_choice` flag lives *here* (not only on the center) because your 3-nailists scenario says the salon decides per service whether customers may pick an operator — per-service granularity, with the center's default as fallback.
+Price and duration belong to the pairing, not to either side alone. The `booking_mode` lives *here* (not only on the center) because your 3-nailists scenario says the salon decides per service whether customers may pick an operator — **BY_CUSTOMER**: the customer picks her operator, then a time; **BY_CENTER**: the customer picks service + time and the system assigns from the seat pool. Per-service granularity, with the center's `default_booking_mode` as fallback. (The names are yours, 2026-12-29.)
 
 ---
 
@@ -179,7 +179,7 @@ One calendar entry on an operator's global calendar.
 - N ↔ 1 BOOKING (*reserved as*)
 
 **Why this shape**
-One global calendar per operator, not per salon, so a booking at Salon A automatically blocks availability at Salon B — no double-booking between two salons that share a renter. The nullable `membership_id` tags which salon a renter's block belongs to, implementing your "2 days Salon A, 2 days Salon B" schedule. Employees have one membership, and the salon manages those blocks. Seat mode is settled as A, so renter blocks never join a salon's seat pool and this entity needs no extra flag; reopening B would add a `joins_seat_pool` flag on renter-tagged blocks.
+One global calendar per operator, not per salon, so a booking at Salon A automatically blocks availability at Salon B — no double-booking between two salons that share a renter. The nullable `membership_id` tags which salon a renter's block belongs to, implementing your "2 days Salon A, 2 days Salon B" schedule. Employees have one membership, and the salon manages those blocks. **Overlap validation (agreed 2026-12-29):** any calendar edit is checked against the operator's global calendar, and overlapping intervals are rejected with a message naming the conflict — same-day, non-overlapping intervals are fine (10:00–16:00 at Salon A, 18:00–21:00 at Clinic A is legal). Seat mode is settled as A, so renter blocks never join a salon's seat pool and this entity needs no extra flag; reopening B would add a `joins_seat_pool` flag on renter-tagged blocks.
 
 ---
 
@@ -205,7 +205,7 @@ A customer books a service at a center, with or without a chosen operator.
 - 1 ↔ N SCHEDULE_BLOCK (*reserved as*)
 
 **Why this shape**
-It references customer, center, and service directly — no customer membership required. `operator_id` is nullable at creation because of your two modes: in **operator choice** the customer fills it by picking; in **seat mode** the system fills it from the pool and the customer never sees who — the "hidden-but-assigned operator" you described. A BOOKING reserves the BOOKED schedule blocks it occupies.
+It references customer, center, and service directly — no customer membership required. `operator_id` is nullable at creation because of your two modes: in **by_customer** the customer fills it by picking; in **by_center** the system fills it from the pool and the customer never sees who — the "hidden-but-assigned operator" you described. A BOOKING reserves the BOOKED schedule blocks it occupies. **Center-scoped read visibility (agreed 2026-12-29):** a salon's owner sees every booking at her center — including her renters' bookings on her chairs — read-only, so she knows what happens on her chair; she never sees a renter's bookings at other centers.
 
 ---
 
@@ -225,7 +225,7 @@ The lifecycle you described, materialized: an employee asks to become an indepen
 - N ↔ 1 USER (*requests*)
 
 **Why this shape**
-A request entity rather than an instant mutation: the transition is reviewable, and on approval it changes membership kind and schedule ownership — remove the old membership, create a Stylist CENTER or an OWNER membership — while the User account persists, exactly as you described ("the User still exists, before that, the recent Salon Owner removed her as the Operators of that Salon").
+A request entity rather than an instant mutation: the transition is reviewable, and on approval it changes membership kind and schedule ownership — remove the old membership, create a Stylist CENTER or an OWNER membership — while the User account persists, exactly as you described ("the User still exists, before that, the recent Salon Owner removed her as the Operators of that Salon"). **Sequence (agreed 2026-12-29):** employment ends first — the owner removes her, or she leaves (membership → REMOVED) — and *then* the independence request is filed and reviewed. The exit agreement between the two sides is a later policy design; the model records the end.
 
 ---
 

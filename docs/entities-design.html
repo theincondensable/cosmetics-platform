@@ -68,7 +68,7 @@ footer{ margin-top:3rem; font-size:12.5px; color:var(--muted); border-top:1px so
     <a class="on" href="entities-design.html">Entities</a>
     <a href="erd.html">ERD</a>
   </nav>
-  <p class="eyebrow">Domain design · draft · 2026-12-28</p>
+  <p class="eyebrow">Domain design · approved · 2026-12-29</p>
   <h1>Cosmetics Platform Entities</h1>
   <p class="lede">The entity design we settled in our sessions, plus the pieces I added as proposals. The seat-mode fork is settled: <strong>a renter's chair never joins the salon's seat pool</strong> (A — your pick, 2026-12-28). Your decisions are marked <em>decided</em>; everything I filled in is marked <em>my proposal</em>.</p>
 
@@ -88,7 +88,7 @@ erDiagram
     }
     CENTER {
         string type "SALON | SPA | CLINIC | STYLIST"
-        bool default_operator_choice
+        string default_booking_mode
     }
     MEMBERSHIP {
         string kind "OWNER | EMPLOYEE | RENTER | CUSTOMER"
@@ -100,7 +100,7 @@ erDiagram
     OFFERING {
         money price
         minutes duration
-        bool allows_operator_choice
+        string booking_mode "BY_CUSTOMER | BY_CENTER"
     }
     OPERATOR_SERVICE {
         money own_price "nullable"
@@ -143,11 +143,11 @@ erDiagram
     <div class="legend"><span class="badge">✓ decided</span><span class="badge call">✦ my proposal</span><span>Cards marked decided may still contain proposal notes in grey.</span></div>
     <div class="cards">
       <div class="card"><h3>USER <span class="badge">✓ decided</span></h3><p class="what">One account per person — customer at one salon, operator at another.</p><div class="fields"><b>name · phone · email · auth</b><br>status: ACTIVE | DEACTIVATED</div><p class="note">Deactivation is the soft-delete you asked for; reactivation possible.</p></div>
-      <div class="card"><h3>CENTER <span class="badge">✓ decided</span></h3><p class="what">The bookable business unit. Your four types: Salon, SPA, beauty clinic, Stylist.</p><div class="fields"><b>name · type · profile</b><br>default_operator_choice</div><p class="note">Owned via an OWNER membership. Proposal: an independent operator's direct-booking channel is their own Stylist-type CENTER, auto-created when they go independent.</p></div>
+      <div class="card"><h3>CENTER <span class="badge">✓ decided</span></h3><p class="what">The bookable business unit. Your four types: Salon, SPA, beauty clinic, Stylist.</p><div class="fields"><b>name · type · profile</b><br>default_booking_mode</div><p class="note">Owned via an OWNER membership. Proposal: an independent operator's direct-booking channel is their own Stylist-type CENTER, auto-created when they go independent.</p></div>
       <div class="card"><h3>OPERATOR <span class="badge">✓ decided</span></h3><p class="what">The service-performing identity. A Stylist is an operator who works independently — not a separate entity.</p><div class="fields"><b>profile: bio, photo</b><br>skills: nails, hair, …</div><p class="note">Proposal: employee/renter kind lives on MEMBERSHIP; OPERATOR.kind is derived (INDEPENDENT when they hold a RENTER membership or their own Stylist CENTER). Agreed: the page is created when she declares herself a stylist and completes her profile.</p></div>
       <div class="card"><h3>MEMBERSHIP <span class="badge">✓ decided</span></h3><p class="what">The edge between User and Center. Carries the per-salon operator data.</p><div class="fields"><b>kind: OWNER | EMPLOYEE | RENTER | CUSTOMER</b><br>status: ACTIVE | INVITED | REQUESTED<br>REMOVED | REJECTED | DEACTIVATED<br>user_id: nullable until claimed</div><p class="note">Agreed 2026-12-28: accounts are self-created; a membership goes ACTIVE only when both parties act — invite + accept, or request + accept. Employees invite-only, renters either way. Proposal: CUSTOMER memberships are optional and implicit; bookings don't need one.</p></div>
       <div class="card"><h3>SERVICE <span class="badge">✓ decided</span></h3><p class="what">Global catalog entry: nails, hair, facial, …</p><div class="fields"><b>name · category</b></div><p class="note">Per-center reality — price, duration, bookability — lives in OFFERING.</p></div>
-      <div class="card"><h3>OFFERING <span class="badge call">✦ my proposal</span></h3><p class="what">Center × Service with price and duration. The operator-choice switch lives here.</p><div class="fields"><b>center_id · service_id</b><br>price · duration · allows_operator_choice</div><p class="note">Per-service switch, with CENTER.default_operator_choice as the fallback.</p></div>
+      <div class="card"><h3>OFFERING <span class="badge call">✦ my proposal</span></h3><p class="what">Center × Service with price and duration. The operator-choice switch lives here.</p><div class="fields"><b>center_id · service_id</b><br>price · duration · booking_mode: BY_CUSTOMER | BY_CENTER</div><p class="note">Per-service mode, with CENTER.default_booking_mode as the fallback. BY_CUSTOMER: the customer picks her operator. BY_CENTER: the system assigns from the seat pool, hidden.</p></div>
       <div class="card"><h3>OPERATOR_SERVICE <span class="badge call">✦ my proposal</span></h3><p class="what">Which services this operator offers at this center, with optional own price.</p><div class="fields"><b>membership_id · service_id</b><br>own_price (nullable)</div><p class="note">Proposal: explicit operator choice prices at the operator's own price; seat mode prices at the salon's OFFERING price.</p></div>
       <div class="card"><h3>SCHEDULE_BLOCK <span class="badge call">✦ my proposal</span></h3><p class="what">One calendar entry. Renter blocks are tagged with the salon they belong to.</p><div class="fields"><b>operator_id · starts_at · ends_at</b><br>kind: WORKING | BOOKED | UNAVAILABLE<br>membership_id (nullable — renter tag)</div><p class="note">Two days Salon A, two days Salon B = blocks tagged per salon. BOOKED blocks point at a booking.</p></div>
       <div class="card"><h3>BOOKING <span class="badge call">✦ my proposal</span></h3><p class="what">Customer books a service at a center, with or without a chosen operator.</p><div class="fields"><b>user_id · center_id · service_id</b><br>operator_id (nullable at creation)<br>starts_at · ends_at · status</div><p class="note">In seat mode the system fills operator_id — your hidden-assigned-operator idea. The customer never sees it.</p></div>
@@ -187,7 +187,7 @@ erDiagram
           <text x="10" y="238" font-size="11" fill="var(--muted)">berry arrow: the system's hidden assignment — the customer never sees who</text>
         </svg>
       </div>
-      <figcaption>One customer request, two paths. The mode is chosen per service (allows_operator_choice), so the same salon can run both at once.</figcaption>
+      <figcaption>One customer request, two paths. The mode is chosen per service (booking_mode: BY_CUSTOMER | BY_CENTER), so the same salon can run both at once.</figcaption>
     </figure>
   </section>
 
@@ -232,11 +232,11 @@ erDiagram
     <p class="lede">Everything I added as a proposal, in one list. Read it once, veto what you don't want.</p>
     <ol class="calls">
       <li>Seat mode for renters: Approach A (her chair is not in the salon's pool) — settled, your pick, 2026-12-28.</li>
-      <li>allows_operator_choice on OFFERING, default on CENTER.</li>
-      <li>BOOKING carries a hidden assigned operator_id in seat mode.</li>
-      <li>SCHEDULE_BLOCK has a nullable membership tag for renter blocks.</li>
+      <li>booking_mode BY_CUSTOMER | BY_CENTER on OFFERING, default_booking_mode on CENTER — named by you, 2026-12-29.</li>
+      <li>BOOKING carries a hidden assigned operator_id in seat mode. Center-scoped read: the owner sees every booking at her center — including her renters' chairs — read-only; other centers stay invisible.</li>
+      <li>SCHEDULE_BLOCK has a nullable membership tag for renter blocks. Overlap validation: any calendar edit is checked against the global calendar; overlapping intervals are rejected with a message naming the conflict — same-day, non-overlapping intervals are fine.</li>
       <li>OPERATOR_SERVICE join for per-center offered skills and own prices.</li>
-      <li>ROLE_CHANGE_REQUEST entity for the lifecycle.</li>
+      <li>ROLE_CHANGE_REQUEST entity for the lifecycle. Sequence: employment ends first (owner removes / she leaves → REMOVED), then the independence request is reviewed and approved.</li>
       <li>Ownership is a MEMBERSHIP of kind OWNER; no separate owner FK on CENTER.</li>
       <li>The seat pool is derived from employee schedules, never stored.</li>
       <li>Employee/renter kind lives on MEMBERSHIP; OPERATOR.kind is derived.</li>
